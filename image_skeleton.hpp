@@ -14,8 +14,23 @@ class Image
 {
 public:
   int m, n, k; //m, n are dimensions of the image, k is the number of channels (in our case k := 3)
-  unsigned char* data; //allocates space on the heap for the pixel data through a pointer
-  /*Pixel& operator()(size_t x, size_t y)
+  Pixel* data; //allocates space on the heap for the pixel data through a pointer
+  
+  //default constructor
+  Image() {
+    m = 0;
+    n = 0;
+    k = 0;
+    data = nullptr;
+  }
+
+  ~Image(); //destructor
+  Image(const Image& other); //copy constructor
+  Image& operator=(const Image& other); //copy assignment
+  Image(Image&& other); //move constructor
+  Image& operator=(Image&& other); //move assignment
+
+  Pixel& operator()(size_t x, size_t y)
   {
     
   }
@@ -23,12 +38,10 @@ public:
   const Pixel& operator()(size_t x, size_t y) const
   {
     
-  }*/
-
-  ~Image(); //destructor
+  }
 
 private:
-  
+    void cleanup(); //helper function to remove data
 };
 
 Image loadImageFromFile(const std::string& filename);
