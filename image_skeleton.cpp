@@ -136,13 +136,13 @@ Image loadImageFromFile(const std::string& filename) {
     //convert the data in tmp to an array of Pixels with length (m * n)
     image.data = new Pixel[image.m * image.n];
     //replacing i, j, k in the asgt with p, q, r to avoid confusion
-    for (int y = 0; y < image.n; y++) {
-        for (int x = 0; x < image.m; x++) {
+    for (size_t y = 0; y < image.n; y++) {
+        for (size_t x = 0; x < image.m; x++) {
             //accesses the r, g, b values in tmp using interlaced indices
-            int idx = (y * image.m + x) * 3;
-            int r = tmp[idx] / 255.0;
-            int g = tmp[idx + 1] / 255.0;
-            int b = tmp[idx + 2] / 255.0;
+            size_t idx = (y * image.m + x) * 3;
+            double r = tmp[idx] / 255.0;
+            double g = tmp[idx + 1] / 255.0;
+            double b = tmp[idx + 2] / 255.0;
 
             //accesses Pixels at (x, y) using operator overloading
             image(x, y).r = r;
@@ -156,10 +156,50 @@ Image loadImageFromFile(const std::string& filename) {
 
 
 void saveImageAsJpeg(const Image& image, const std::string& filename){
-    int comp = 100; 
-    int quality = 100; //100% quality, no compression
-    int ok = stbi_write_jpg(filename.c_str(), image.m, image.n, image.k, image.data, quality);
-    return;
+    int quality = 90; //100% quality, no compression
+
+    //validating the image
+    if (!image.data) {
+        throw ImageSaveException("Can't save empty image!");
+    }
+
+    if (image.m <= 0 || image.n <= 0 || image.k != 3) {
+        throw ImageSaveException("Invalid image dimensions!");
+    }
+
+    //convert Pixel (double [0-1]) to unsigned char [0-255]
+    unsigned char* raw_data = new unsigned char[image.m * image.n * 3];
+
+    try {
+        for (size_t y = 0; y < image.n; y++) {
+            for (size_t x = 0; x < image.m; x++) {
+                int idx = (y * image.m + x) * 3;
+                //get Pixel rgb values, scale back to [0-255]
+                double r = image(x, y).r * 255.0;
+                double g = image(x, y).g * 255.0;
+                double b = image(x, y).b * 255.0;
+                
+                //deposit values in interlaced array format
+                raw_data[idx] = r;
+                raw_data[idx + 1] = g;
+                raw_data[idx + 2] = b;
+            }
+        }
+        //write to jpg
+        int ok = stbi_write_jpg(filename.c_str(), image.m, image.n, image.k, raw_data, quality);
+        
+        if (!ok) {
+            throw ImageSaveException("Failed to save image!");
+        }
+
+        //delete raw_data
+        delete[] raw_data;
+
+    } catch(...) {
+        //delete the raw data even if an exception occurs
+        delete[] raw_data;
+        throw;
+    }
 }
 
 

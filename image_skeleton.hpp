@@ -57,12 +57,17 @@ private:
 Image loadImageFromFile(const std::string& filename);
 void saveImageAsJpeg(const Image& image, const std::string& filename);
 
-//exception classes
+//exception classes to help with error handling
 //loading exception
 class ImageLoadException : public std::runtime_error {
 public:
   explicit ImageLoadException(const std::string& msg) : std::runtime_error("Image load error: " + msg) {}
 };
 
+//saving exception
+class ImageSaveException : public std::runtime_error {
+public:
+  explicit ImageSaveException(const std::string& msg) : std::runtime_error("Image load error: " + msg) {}
+};
 
 #endif // IMAGE_SKELETON_HPP
