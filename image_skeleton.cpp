@@ -199,23 +199,3 @@ void saveImageAsJpeg(const Image& image, const std::string& filename){
         throw;
     }
 }
-
-Image gammaCorrection(Image& image, const double gamma) {
-    if (gamma <= 0.0) {
-        throw GammaException("gamma must be larger than zero!");
-    }
-    for (size_t y = 0; y < image.n; y++) {
-            for (size_t x = 0; x < image.m; x++) {
-                //get Pixel rgb values, apply gamma correction
-                image(x, y).r = std::pow(image(x, y).r, gamma);
-                image(x, y).g = std::pow(image(x, y).g, gamma);
-                image(x, y).b = std::pow(image(x, y).b, gamma);
-            }
-        }
-    if (!image.data) {
-        throw GammaException("killed the data!");
-    }
-    if (image.m <= 0 || image.n <= 0 || image.k != 3) {
-        throw GammaException("Invalid image dimensions!");
-    }
-}
