@@ -23,4 +23,17 @@ class GrayScaler : public ImageTransformation {
     public:
         void apply(Image& image) override;
 };
+
+class SpatialConvolution : public ImageTransformation {
+    protected:
+        Image filter;
+    public:
+        SpatialConvolution(const Image& f);
+        void apply(Image& image) override;
+};
+
+class LaplaceFilter : public SpatialConvolution {
+    public:
+        LaplaceFilter();
+};
 #endif
