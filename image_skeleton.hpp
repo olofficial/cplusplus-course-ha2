@@ -56,6 +56,7 @@ private:
 
 Image loadImageFromFile(const std::string& filename);
 void saveImageAsJpeg(const Image& image, const std::string& filename);
+Image gammaCorrection(Image& image, const double gamma);
 
 //exception classes to help with error handling
 //loading exception
@@ -68,6 +69,11 @@ public:
 class ImageSaveException : public std::runtime_error {
 public:
   explicit ImageSaveException(const std::string& msg) : std::runtime_error("Image load error: " + msg) {}
+};
+
+class GammaException : public std::runtime_error {
+public:
+  explicit GammaException(const std::string& msg) : std::runtime_error("Gamma correction error: " + msg) {}
 };
 
 #endif // IMAGE_SKELETON_HPP

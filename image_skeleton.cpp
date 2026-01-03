@@ -153,10 +153,8 @@ Image loadImageFromFile(const std::string& filename) {
     return image;
 }
 
-
-
 void saveImageAsJpeg(const Image& image, const std::string& filename){
-    int quality = 90; //100% quality, no compression
+    int quality = 100; //100% quality, no compression
 
     //validating the image
     if (!image.data) {
@@ -173,7 +171,7 @@ void saveImageAsJpeg(const Image& image, const std::string& filename){
     try {
         for (size_t y = 0; y < image.n; y++) {
             for (size_t x = 0; x < image.m; x++) {
-                int idx = (y * image.m + x) * 3;
+                size_t idx = (y * image.m + x) * 3;
                 //get Pixel rgb values, scale back to [0-255]
                 double r = image(x, y).r * 255.0;
                 double g = image(x, y).g * 255.0;
@@ -202,4 +200,22 @@ void saveImageAsJpeg(const Image& image, const std::string& filename){
     }
 }
 
-
+Image gammaCorrection(Image& image, const double gamma) {
+    if (gamma <= 0.0) {
+        throw GammaException("gamma must be larger than zero!");
+    }
+    for (size_t y = 0; y < image.n; y++) {
+            for (size_t x = 0; x < image.m; x++) {
+                //get Pixel rgb values, apply gamma correction
+                image(x, y).r = std::pow(image(x, y).r, gamma);
+                image(x, y).g = std::pow(image(x, y).g, gamma);
+                image(x, y).b = std::pow(image(x, y).b, gamma);
+            }
+        }
+    if (!image.data) {
+        throw GammaException("killed the data!");
+    }
+    if (image.m <= 0 || image.n <= 0 || image.k != 3) {
+        throw GammaException("Invalid image dimensions!");
+    }
+}
