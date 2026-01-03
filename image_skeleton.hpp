@@ -70,10 +70,4 @@ class ImageSaveException : public std::runtime_error {
 public:
   explicit ImageSaveException(const std::string& msg) : std::runtime_error("Image load error: " + msg) {}
 };
-
-class GammaException : public std::runtime_error {
-public:
-  explicit GammaException(const std::string& msg) : std::runtime_error("Gamma correction error: " + msg) {}
-};
-
 #endif // IMAGE_SKELETON_HPP

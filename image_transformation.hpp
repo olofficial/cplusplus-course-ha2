@@ -19,21 +19,30 @@ class GammaCorrector : public ImageTransformation {
         void apply(Image& image) override; //overrides the apply method
 };
 
+//grayscaler class
 class GrayScaler : public ImageTransformation {
     public:
         void apply(Image& image) override;
 };
 
+//spatial convolution class, derived from ImageTransformation
 class SpatialConvolution : public ImageTransformation {
     protected:
-        Image filter;
+        Image filter; //stores the used filter, in this assignment Laplace/sharpening
     public:
         SpatialConvolution(const Image& f);
         void apply(Image& image) override;
 };
 
+//Laplace filter, derived from SpatialConvolution
 class LaplaceFilter : public SpatialConvolution {
     public:
         LaplaceFilter();
+};
+
+//Sharpening Filter, derived from SpatialConvolution
+class SharpeningFilter : public SpatialConvolution {
+    public:
+        SharpeningFilter();
 };
 #endif

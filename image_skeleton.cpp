@@ -27,10 +27,11 @@ Image::Image(const Image& other) {
     m = other.m;
     n = other.n;
     k = other.k;
+    data = nullptr;
 
     if (other.data) {
         data = new Pixel[m * n]; //initializing empty Pixel array
-        std::copy(other.data, other.data + m * n * k, data);
+        std::copy(other.data, other.data + m * n, data);
     }
 }
 
@@ -42,11 +43,12 @@ Image& Image::operator=(const Image& other) {
     m = other.m;
     n = other.n;
     k = other.k;
+    data = nullptr;
 
     //check if other has any data loaded
     if (other.data) {
         data = new Pixel[m * n];
-        std::copy(other.data, other.data + m * n * k, data);
+        std::copy(other.data, other.data + m * n, data);
     }
 
     return *this;
@@ -153,6 +155,17 @@ Image loadImageFromFile(const std::string& filename) {
     return image;
 }
 
+//clamp function, makes sure that rgb values are in the range [0-255]
+unsigned char clamp_scale(double val) {
+    if (val < 0.0) {
+        return 0;
+    }
+    if (val > 1.0) {
+        return 255;
+    }
+    return static_cast<unsigned char> ((val * 255.0) + 0.5); //+0.5 to counteract the truncating when casting to int
+}
+
 void saveImageAsJpeg(const Image& image, const std::string& filename){
     int quality = 100; //100% quality, no compression
 
@@ -172,15 +185,12 @@ void saveImageAsJpeg(const Image& image, const std::string& filename){
         for (size_t y = 0; y < image.n; y++) {
             for (size_t x = 0; x < image.m; x++) {
                 size_t idx = (y * image.m + x) * 3;
-                //get Pixel rgb values, scale back to [0-255]
-                double r = image(x, y).r * 255.0;
-                double g = image(x, y).g * 255.0;
-                double b = image(x, y).b * 255.0;
                 
+                //get Pixel rgb values, scale back to [0-255]            
                 //deposit values in interlaced array format
-                raw_data[idx] = r;
-                raw_data[idx + 1] = g;
-                raw_data[idx + 2] = b;
+                raw_data[idx] = clamp_scale(image(x, y).r);
+                raw_data[idx + 1] = clamp_scale(image(x, y).g);
+                raw_data[idx + 2] = clamp_scale(image(x, y).b);
             }
         }
         //write to jpg
